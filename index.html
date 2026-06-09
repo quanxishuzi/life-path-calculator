@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Life Path Number Calculator — Rebecca Tan</title>
+<meta name="description" content="Discover your Life Path number. Enter your birthday to reveal your core gifts, shadow patterns, and who you were born to be." />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #faf9f7;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .brand {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .brand-name {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .brand h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: #1a1a1a;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+  }
+  .brand p {
+    font-size: 15px;
+    color: #666;
+    line-height: 1.6;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border: 1px solid #e8e4de;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Form */
+  .field-label {
+    display: block;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+  }
+  .date-inputs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .date-inputs input {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #faf9f7;
+    color: #1a1a1a;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+  .date-inputs input::-webkit-outer-spin-button,
+  .date-inputs input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .date-inputs input:focus { border-color: #a89ac8; }
+  .date-inputs input::placeholder { color: #bbb; }
+
+  .calc-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #fff;
+    background: #6b5b9e;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .calc-btn:hover { background: #5a4c87; }
+  .calc-btn:active { transform: scale(0.98); }
+
+  .error-msg {
+    color: #c0392b;
+    font-size: 13px;
+    margin-top: 8px;
+    display: none;
+  }
+
+  /* Result */
+  .result-wrap { display: none; margin-top: 1.5rem; }
+
+  .number-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .result-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #999;
+    margin-bottom: 4px;
+  }
+  .result-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 1.25rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+  .tag {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .divider { border: none; border-top: 1px solid #f0ece6; margin: 1.25rem 0; }
+
+  .section-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .section-text {
+    font-size: 15px;
+    color: #333;
+    line-height: 1.7;
+  }
+
+  .calc-detail {
+    margin-top: 1.25rem;
+    padding: 12px 14px;
+    background: #f7f5f2;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 12px;
+    color: #888;
+    line-height: 1.6;
+  }
+
+  /* CTA */
+  .cta-card {
+    background: #fff;
+    border: 1px solid #e8e4de;
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    text-align: center;
+    margin-top: 1rem;
+  }
+  .cta-card h2 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 0.5rem;
+  }
+  .cta-card p {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+  .cta-btn {
+    display: inline-block;
+    padding: 12px 28px;
+    background: #6b5b9e;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .cta-btn:hover { background: #5a4c87; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 13px;
+    color: #bbb;
+  }
+
+  @media (max-width: 400px) {
+    .card { padding: 1.5rem; }
+    .brand h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="brand">
+    <p class="brand-name">Rebecca Tan · Numbers That Know You</p>
+    <h1>What does your Life Path number say about you?</h1>
+    <p>Enter your birthday below — your number reveals your core gifts and the patterns that hold you back.</p>
+  </div>
+
+  <div class="card">
+    <label class="field-label">Your date of birth</label>
+    <div class="date-inputs">
+      <input type="number" id="inp-month" placeholder="MM" min="1" max="12" />
+      <input type="number" id="inp-day" placeholder="DD" min="1" max="31" />
+      <input type="number" id="inp-year" placeholder="YYYY" min="1900" max="2025" />
+    </div>
+    <div id="err" class="error-msg">Please enter a valid date of birth.</div>
+    <button class="calc-btn" onclick="calculate()">Calculate my Life Path number →</button>
+
+    <div class="result-wrap" id="result-wrap">
+      <div class="divider"></div>
+      <div id="result-inner"></div>
+    </div>
+  </div>
+
+  <div class="cta-card" id="cta" style="display:none;">
+    <h2>Want to go deeper?</h2>
+    <p>Book a 1-on-1 reading and discover your full destiny chart — Life Path, Expression number, Personal Year, and more.</p>
+    <a class="cta-btn" href="https://calendly.com/YOUR-LINK" target="_blank">Book a reading →</a>
+  </div>
+
+  <div class="footer">© Rebecca Tan · rebeccatan.com</div>
+
+</div>
+
+<script>
+const DATA = {
+  1: {
+    name: "The Pioneer",
+    tags: ["Leadership", "Independence", "Courage", "Originality"],
+    tagBg: "#EEF4FB", tagColor: "#2c5f9e",
+    circleBg: "#EEF4FB", circleColor: "#2c5f9e",
+    gift: "You were born to lead. Independent, driven, and original — you thrive when you're forging your own path. Your confidence inspires others, even when you don't realize it.",
+    shadow: "You can slip into stubbornness or struggle to ask for help. The solo hero pattern burns out faster than it builds. Your power grows when you let others in."
+  },
+  2: {
+    name: "The Peacemaker",
+    tags: ["Empathy", "Collaboration", "Harmony", "Sensitivity"],
+    tagBg: "#FBF0F5", tagColor: "#9e2e5a",
+    circleBg: "#FBF0F5", circleColor: "#9e2e5a",
+    gift: "You read the room like no one else. A natural bridge-builder, you sense what others feel before they say it. Your gift is connection — and people lean on you deeply.",
+    shadow: "You say yes when you mean no. You disappear to keep the peace. This isn't a flaw — it's your gift turned against you. Once you know this, you can redirect it."
+  },
+  3: {
+    name: "The Communicator",
+    tags: ["Expression", "Creativity", "Charisma", "Inspiration"],
+    tagBg: "#EEF8E6", tagColor: "#3a6e12",
+    circleBg: "#EEF8E6", circleColor: "#3a6e12",
+    gift: "Words, ideas, and presence come naturally to you. You light up a room. Your energy draws people in — and when you're aligned, your voice carries the kind of inspiration that shifts people.",
+    shadow: "Scattered energy and three-minute passions. You start more than you finish, and self-doubt can silence the voice others most need to hear. Commit to one thing at a time."
+  },
+  4: {
+    name: "The Architect",
+    tags: ["Stability", "Discipline", "Reliability", "Systems"],
+    tagBg: "#F2F0EA", tagColor: "#555350",
+    circleBg: "#F2F0EA", circleColor: "#555350",
+    gift: "You build what others only dream about. Methodical, reliable, and deeply trustworthy — your capacity to create structure from chaos is rare and incredibly valuable.",
+    shadow: "Anxiety and self-doubt can show up as paralysis. You set the bar so high you sometimes can't move. Progress beats perfection — even for an Architect."
+  },
+  5: {
+    name: "The Explorer",
+    tags: ["Freedom", "Adventure", "Adaptability", "Sensation"],
+    tagBg: "#FDF2E0", tagColor: "#8a5010",
+    circleBg: "#FDF2E0", circleColor: "#8a5010",
+    gift: "Magnetic, versatile, and alive with curiosity — you were made for experience. You adapt instantly to new environments and bring a contagious aliveness wherever you go.",
+    shadow: "Commitment can feel like a cage. When feelings steer you, you stall. Anchor to your north star — freedom doesn't mean directionless. It means choosing your direction freely."
+  },
+  6: {
+    name: "The Nurturer",
+    tags: ["Care", "Responsibility", "Wisdom", "Service"],
+    tagBg: "#E4F7F0", tagColor: "#0a6045",
+    circleBg: "#E4F7F0", circleColor: "#0a6045",
+    gift: "You carry others with wisdom and warmth. A natural protector, your sense of responsibility is profound — and when you lead with it, you create safety for everyone around you.",
+    shadow: "Perfectionism and over-responsibility are your traps. You can burn yourself out caring for others while neglecting yourself. Receiving is also an act of love."
+  },
+  7: {
+    name: "The Seeker",
+    tags: ["Wisdom", "Depth", "Analysis", "Solitude"],
+    tagBg: "#F0EEFE", tagColor: "#4a3aa0",
+    circleBg: "#F0EEFE", circleColor: "#4a3aa0",
+    gift: "You see what others miss. Deep, analytical, and drawn to life's big questions — you process at a level most people never reach. Your insights, when shared, are genuinely transformative.",
+    shadow: "You pull away when you most need connection. Overthinking becomes self-doubt, and self-doubt becomes isolation. Your depth is the gift — don't let it become a barrier."
+  },
+  8: {
+    name: "The Powerhouse",
+    tags: ["Ambition", "Influence", "Abundance", "Legacy"],
+    tagBg: "#FAEEE8", tagColor: "#8a3318",
+    circleBg: "#FAEEE8", circleColor: "#8a3318",
+    gift: "You were born to lead at scale. Visionary, resourceful, and built for impact — when you step into your authority, you move mountains. Abundance flows when you stop playing small.",
+    shadow: "Pride and avoidance of pressure are the cracks in your power. You can hold the world on your shoulders but struggle to ask for support. Vulnerability is not weakness — it's access."
+  },
+  9: {
+    name: "The Visionary",
+    tags: ["Compassion", "Completion", "Wisdom", "Service"],
+    tagBg: "#EEEDF8", tagColor: "#322070",
+    circleBg: "#EEEDF8", circleColor: "#322070",
+    gift: "You see the whole picture. A natural integrator and humanitarian, you carry a sense of mission that most people feel but cannot name. When you're aligned, you move people — deeply.",
+    shadow: "Floating above without landing. Great vision without grounding becomes beautiful noise. Finish one thing completely before the next begins — completion is your superpower."
+  }
+};
+
+function reduceDigits(n) {
+  const steps = [String(n)];
+  while (n >= 10) {
+    n = String(n).split('').reduce((a, b) => a + parseInt(b), 0);
+    steps.push(String(n));
+  }
+  return { value: n, steps };
+}
+
+function calculate() {
+  const m = parseInt(document.getElementById('inp-month').value);
+  const d = parseInt(document.getElementById('inp-day').value);
+  const y = parseInt(document.getElementById('inp-year').value);
+  const err = document.getElementById('err');
+
+  if (!m || !d || !y || m < 1 || m > 12 || d < 1 || d > 31 || y < 1900 || y > 2025) {
+    err.style.display = 'block';
+    document.getElementById('result-wrap').style.display = 'none';
+    document.getElementById('cta').style.display = 'none';
+    return;
+  }
+  err.style.display = 'none';
+
+  const mR = reduceDigits(m);
+  const dR = reduceDigits(d);
+  const yR = reduceDigits(y);
+  const total = mR.value + dR.value + yR.value;
+  const final = reduceDigits(total);
+  const num = final.value;
+  const info = DATA[num];
+
+  const calcStr =
+    `Month: ${mR.steps.join(' → ')} = ${mR.value}\n` +
+    `Day: ${dR.steps.join(' → ')} = ${dR.value}\n` +
+    `Year: ${yR.steps.join(' → ')} = ${yR.value}\n` +
+    `Total: ${mR.value} + ${dR.value} + ${yR.value} = ${total}` +
+    (total >= 10 ? ` → ${final.steps.slice(1).join(' → ')} = ${num}` : '');
+
+  document.getElementById('result-inner').innerHTML = `
+    <div class="number-circle" style="background:${info.circleBg};color:${info.circleColor};">${num}</div>
+    <p class="result-eyebrow">Your Life Path number</p>
+    <p class="result-title">Life Path ${num} — ${info.name}</p>
+    <div class="tags">
+      ${info.tags.map(t => `<span class="tag" style="background:${info.tagBg};color:${info.tagColor};">${t}</span>`).join('')}
+    </div>
+    <p class="section-eyebrow">Your gift</p>
+    <p class="section-text">${info.gift}</p>
+    <div class="divider"></div>
+    <p class="section-eyebrow">Your shadow</p>
+    <p class="section-text">${info.shadow}</p>
+
+  `;
+
+  document.getElementById('result-wrap').style.display = 'block';
+  document.getElementById('cta').style.display = 'block';
+
+  document.getElementById('result-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+document.getElementById('inp-year').addEventListener('keydown', e => {
+  if (e.key === 'Enter') calculate();
+});
+</script>
+</body>
+</html>
